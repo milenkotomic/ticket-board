@@ -13,6 +13,13 @@ when you rewrite them.
   status. `board.py sync` reads GitHub in one request, diffs locally, and writes
   only the tickets that changed in one batched request. Edits made directly on
   GitHub are reported, never overwritten.
+- **Reads design docs**: when the spec comes from the
+  [design-doc](https://github.com/milenkotomic/design-doc) plugin, `Decided`
+  lines are sliced as usual, `Assumed` lines carry the assumption on the
+  ticket, and `Open` lines become a spike that blocks the tickets depending
+  on the answer. With
+  [review-map](https://github.com/milenkotomic/review-map) installed, a change
+  can be checked against a published ticket with `/review-map --spec <issue>`.
 
 ## Install
 

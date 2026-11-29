@@ -64,6 +64,25 @@ is published, a sync that updates all of them; confirm before doing it.
    the page. Tell the user how many tickets, which can start first, and that
    they can mark each ticket on the page and press "Copy review for chat".
 
+### When the spec is a design doc
+
+A document written by the `design-doc` skill (its header carries a type, a
+status and a revision) labels the statements a reviewer could challenge. Read
+the labels while slicing:
+
+- **Decided:** slice it like any other spec line.
+- **Assumed:** slice it, and name the assumption in the ticket's `summary`
+  ("Assumes: ..."), so whoever builds it knows what to check first.
+- **Open:** do not build on a guess. Make one time-boxed spike ticket whose
+  result is the answer written back into the document, and put it in
+  `blocked_by` of every ticket whose shape depends on that answer. An Open
+  line no ticket depends on gets no ticket; list it in the reply instead.
+- **"Left to the builder"** holds choices the document did not make on
+  purpose. Do not turn them into acceptance criteria.
+
+When the document's status is `draft` or `in review`, say in one line that it
+is not accepted yet and that the tickets may change with it, then go on.
+
 ## Revise
 
 1. Apply the review notes to the board file with the Edit tool, ticket by
@@ -102,6 +121,11 @@ is published, a sync that updates all of them; confirm before doing it.
    the Project URL and the plan's counts. If sync exits with errors, rerun it
    once (it is idempotent and skips what already succeeded) and report what
    still fails.
+6. When the `review-map` skill is in this session's skill list, end the
+   report with one line: a change can be checked against a published ticket
+   with `/review-map --spec <issue number>`, which compares the diff with
+   that ticket's acceptance criteria. Say it once per board, not on every
+   sync.
 
 ## Rules
 

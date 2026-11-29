@@ -53,7 +53,7 @@ the bookkeeping fields and rewrites them on every sync.
 |---|---|---|
 | `issue` | sync | GitHub issue number once created. Clear it only to recreate a deleted issue. |
 | `synced.hash` | sync | Fingerprint of title, body, phase and area at the last successful push. How sync tells your edits from edits made on GitHub. |
-| `state` | sync | Status pulled from the Project (`Todo`, `In Progress`, `Done`); closed issues count as `Done`. Unpublished tickets show as `Draft`. |
+| `state` | sync, or `board.py set` | Status pulled from the Project (`Todo`, `In Progress`, `Done`); closed issues count as `Done`. Unpublished tickets show as `Draft` until `board.py set N todo\|doing\|done` gives them a status; that command refuses a ticket that has an issue. |
 | `github.project` | sync | Project id, number and URL after the first sync. |
 | `github.synced_at` | sync | Time of the last sync, UTC. |
 

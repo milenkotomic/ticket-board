@@ -8,6 +8,9 @@ Usage:
   board.py sync   <tickets.json> [--force N,N] [--yes-create-project]
                                               apply the plan in a few batched requests
   board.py diff   <tickets.json> N            show GitHub's copy of ticket N against the local one
+  board.py set    <tickets.json> N todo|doing|done
+                                              set the status of a ticket that has no GitHub issue
+  board.py list   [DIR]                       find the boards under DIR (default: the current folder)
 
 The JSON owns each issue's title, body and the Phase and Area fields. GitHub owns
 Status. A ticket edited on GitHub since the last sync is reported, never
@@ -824,6 +827,49 @@ def cmd_diff(path, n):
     print("\n".join(out) if out else "no differences")
 
 
+LOCAL_STATES = {"todo": "Todo", "doing": "In Progress", "done": "Done"}
+SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "target", "vendor"}
+
+
+def cmd_set(path, n, state):
+    board = checked(path)
+    t = next((t for t in board["tickets"] if t["n"] == n), None)
+    if not t:
+        die(f"ticket {n} is not on this board")
+    if t.get("issue"):
+        die(f"ticket {n} is published as issue #{t['issue']}: GitHub owns its status, change it there and sync")
+    t["state"] = LOCAL_STATES[state]
+    save(path, board)
+    print(f"ticket {n}: {t['state']}")
+
+
+def cmd_list(root):
+    found = []
+    for base, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        found += [os.path.join(base, f) for f in sorted(files) if f.endswith(".tickets.json")]
+    if not found:
+        print(f"no boards (*.tickets.json) under {root}")
+        return
+    for path in found:
+        try:
+            with open(path, encoding="utf-8") as f:
+                board = json.load(f)
+            tickets = [t for t in board.get("tickets") or [] if isinstance(t, dict)]
+            gh = board.get("github") if isinstance(board.get("github"), dict) else {}
+        except (OSError, ValueError, AttributeError):
+            print(f"{path}: not a readable board")
+            continue
+        counts = {}
+        for t in tickets:
+            st = str(t.get("state") or "Draft")[:20]
+            counts[st] = counts.get(st, 0) + 1
+        where = "local" if not any(t.get("issue") for t in tickets) else str(gh.get("repo") or "published")[:80]
+        title = " ".join(str(board.get("title") or "untitled").split())[:80]
+        summary = ", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "no tickets"
+        print(f"{path}: {title} | {where} | {summary}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -838,6 +884,12 @@ def main():
             p.add_argument("--yes-create-project", action="store_true")
         if name == "diff":
             p.add_argument("n", type=int)
+    p = sub.add_parser("set")
+    p.add_argument("tickets")
+    p.add_argument("n", type=int)
+    p.add_argument("state", choices=sorted(LOCAL_STATES))
+    p = sub.add_parser("list")
+    p.add_argument("dir", nargs="?", default=".")
     a = ap.parse_args()
     force = tuple(int(x) for x in getattr(a, "force", "").split(",") if x.strip())
     if a.cmd == "check":
@@ -850,6 +902,10 @@ def main():
         cmd_sync(a.tickets, force, a.yes_create_project)
     elif a.cmd == "diff":
         cmd_diff(a.tickets, a.n)
+    elif a.cmd == "set":
+        cmd_set(a.tickets, a.n, a.state)
+    elif a.cmd == "list":
+        cmd_list(a.dir)
 
 
 if __name__ == "__main__":

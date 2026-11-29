@@ -13,6 +13,11 @@ when you rewrite them.
   status. `board.py sync` reads GitHub in one request, diffs locally, and writes
   only the tickets that changed in one batched request. Edits made directly on
   GitHub are reported, never overwritten.
+- **Follow-ups**: findings that surface during other work (a debugging
+  report, a review) go on a local `docs/tickets/follow-ups.tickets.json`
+  instead of a memory or a handoff note. You pick which ones are kept, each
+  gets an origin line and checkable criteria, and `board.py set` tracks
+  their status without GitHub. Publish the board only if you want to.
 - **Reads design docs**: when the spec comes from the
   [design-doc](https://github.com/milenkotomic/design-doc) plugin, `Decided`
   lines are sliced as usual, `Assumed` lines carry the assumption on the
@@ -45,6 +50,8 @@ python3 skills/ticket-board/scripts/board.py render notes.tickets.json
 python3 skills/ticket-board/scripts/board.py plan   notes.tickets.json
 python3 skills/ticket-board/scripts/board.py sync   notes.tickets.json --yes-create-project
 python3 skills/ticket-board/scripts/board.py diff   notes.tickets.json 4
+python3 skills/ticket-board/scripts/board.py set    docs/tickets/follow-ups.tickets.json 2 done
+python3 skills/ticket-board/scripts/board.py list
 ```
 
 File format and field ownership: [`references/format.md`](skills/ticket-board/references/format.md).

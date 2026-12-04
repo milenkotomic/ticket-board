@@ -66,11 +66,29 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual(len(p.stdout.strip().splitlines()), 1)
         self.assertNotIn("Ticket", p.stdout)
 
+    def test_unknown_blocker_is_refused(self):
+        p = ready([tk(1, blocked_by=[9])])
+        self.assertEqual(p.returncode, 1)
+
+    def test_lowercase_done_is_not_done(self):
+        p = ready([tk(1, "done"), tk(2, blocked_by=[1])])
+        self.assertIn("Ticket 1", p.stdout)
+        self.assertNotIn("Ticket 2", p.stdout)
+
+    def test_board_file_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x.tickets.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"title": "t", "tickets": [tk(1)]}, f)
+            before = open(path, "rb").read()
+            subprocess.run(["python3", BOARD, "ready", path], capture_output=True)
+            self.assertEqual(open(path, "rb").read(), before)
+
     def test_docs_and_version(self):
         for f in ("skills/ticket-board/SKILL.md", "skills/ticket-board/references/format.md", "README.md"):
             self.assertIn("board.py ready", read(f), f)
         v = json.loads(read(".claude-plugin/plugin.json"))["version"]
-        self.assertNotEqual(v, "0.3.0")
+        self.assertEqual(v, "0.4.0")
 
 
 if __name__ == "__main__":

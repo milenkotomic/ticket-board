@@ -849,7 +849,7 @@ def cmd_ready(path):
     by_n = {t["n"]: t for t in board["tickets"]}
 
     def done(t):
-        return str(t.get("state") or "").lower() == "done"
+        return t.get("state") == "Done"
 
     ready = [t for t in board["tickets"]
              if not done(t) and all(done(by_n[b]) for b in t.get("blocked_by") or [])]

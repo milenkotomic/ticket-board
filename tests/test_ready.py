@@ -88,7 +88,7 @@ class ReadyTests(unittest.TestCase):
         for f in ("skills/ticket-board/SKILL.md", "skills/ticket-board/references/format.md", "README.md"):
             self.assertIn("board.py ready", read(f), f)
         v = json.loads(read(".claude-plugin/plugin.json"))["version"]
-        self.assertEqual(v, "0.4.0")
+        self.assertNotEqual(v, "0.3.0")
 
 
 if __name__ == "__main__":

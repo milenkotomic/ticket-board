@@ -10,6 +10,7 @@ Usage:
   board.py diff   <tickets.json> N            show GitHub's copy of ticket N against the local one
   board.py set    <tickets.json> N todo|doing|done
                                               set the status of a ticket that has no GitHub issue
+  board.py ready  <tickets.json>              list the tickets that can be started: not done, every blocker done
   board.py list   [DIR]                       find the boards under DIR (default: the current folder)
 
 The JSON owns each issue's title, body and the Phase and Area fields. GitHub owns
@@ -843,6 +844,22 @@ def cmd_set(path, n, state):
     print(f"ticket {n}: {t['state']}")
 
 
+def cmd_ready(path):
+    board = checked(path)
+    by_n = {t["n"]: t for t in board["tickets"]}
+
+    def done(t):
+        return str(t.get("state") or "").lower() == "done"
+
+    ready = [t for t in board["tickets"]
+             if not done(t) and all(done(by_n[b]) for b in t.get("blocked_by") or [])]
+    if not ready:
+        print("nothing is ready to start")
+        return
+    for t in ready:
+        print(f"#{t.get('issue') or t['n']} {' '.join(str(t['title']).split())}")
+
+
 def cmd_list(root):
     found = []
     for base, dirs, files in os.walk(root):
@@ -888,6 +905,8 @@ def main():
     p.add_argument("tickets")
     p.add_argument("n", type=int)
     p.add_argument("state", choices=sorted(LOCAL_STATES))
+    p = sub.add_parser("ready")
+    p.add_argument("tickets")
     p = sub.add_parser("list")
     p.add_argument("dir", nargs="?", default=".")
     a = ap.parse_args()
@@ -904,6 +923,8 @@ def main():
         cmd_diff(a.tickets, a.n)
     elif a.cmd == "set":
         cmd_set(a.tickets, a.n, a.state)
+    elif a.cmd == "ready":
+        cmd_ready(a.tickets)
     elif a.cmd == "list":
         cmd_list(a.dir)
 

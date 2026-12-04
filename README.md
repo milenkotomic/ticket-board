@@ -51,6 +51,7 @@ python3 skills/ticket-board/scripts/board.py plan   notes.tickets.json
 python3 skills/ticket-board/scripts/board.py sync   notes.tickets.json --yes-create-project
 python3 skills/ticket-board/scripts/board.py diff   notes.tickets.json 4
 python3 skills/ticket-board/scripts/board.py set    docs/tickets/follow-ups.tickets.json 2 done
+python3 skills/ticket-board/scripts/board.py ready  docs/tickets/follow-ups.tickets.json
 python3 skills/ticket-board/scripts/board.py list
 ```
 

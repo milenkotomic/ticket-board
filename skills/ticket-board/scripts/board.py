@@ -9,7 +9,8 @@ Usage:
                                               apply the plan in a few batched requests
   board.py diff   <tickets.json> N            show GitHub's copy of ticket N against the local one
   board.py set    <tickets.json> N todo|doing|done
-                                              set the status of a ticket that has no GitHub issue
+                                              set the status of a ticket; a published one is set on its
+                                              GitHub Project (needs push rights)
   board.py ready  <tickets.json>              list the tickets that can be started: not done, every blocker done
   board.py list   [DIR]                       find the boards under DIR (default: the current folder)
 
@@ -832,13 +833,39 @@ LOCAL_STATES = {"todo": "Todo", "doing": "In Progress", "done": "Done"}
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "target", "vendor"}
 
 
+def set_remote_status(board, t, status):
+    """Set the Status field of a published ticket's item on the board's Project. Dies, changing
+    nothing, without push rights or when the Project, the item or the option is missing."""
+    need_repo(board)
+    if not (board["github"].get("project") or {}).get("id"):
+        die(f"ticket {t['n']} is published as issue #{t['issue']} but the board has no GitHub Project yet: sync it first")
+    gh = GH()
+    repo, project, issues = read_remote(gh, board)
+    require_write(repo)
+    if not project:
+        die(f"the Project of {repo.get('nameWithOwner')} cannot be read: check github.project in tickets.json")
+    item = item_in(issues.get(t["issue"]), project["id"])
+    if not item:
+        die(f"issue #{t['issue']} has no item on the Project: sync the board first")
+    sf = field_map(project).get("Status")
+    wanted = {"todo", "to do"} if status == "Todo" else {status.lower()}
+    option = next((o["id"] for o in (sf or {}).get("options", []) if o["name"].lower() in wanted), None)
+    if not option:
+        die(f"the Project has no Status option `{status}`")
+    ops = [("st", f'updateProjectV2ItemFieldValue(input: {{projectId: "{project["id"]}", itemId: "{item["id"]}", '
+                  f'fieldId: "{sf["id"]}", value: {{singleSelectOptionId: "{option}"}}}}) {{ clientMutationId }}')]
+    res, errs = batched(gh, ops)
+    if errs or "st" not in res:
+        die("GitHub did not set the Status: " + "; ".join(errs)[:400])
+
+
 def cmd_set(path, n, state):
     board = checked(path)
     t = next((t for t in board["tickets"] if t["n"] == n), None)
     if not t:
         die(f"ticket {n} is not on this board")
     if t.get("issue"):
-        die(f"ticket {n} is published as issue #{t['issue']}: GitHub owns its status, change it there and sync")
+        set_remote_status(board, t, LOCAL_STATES[state])
     t["state"] = LOCAL_STATES[state]
     save(path, board)
     print(f"ticket {n}: {t['state']}")

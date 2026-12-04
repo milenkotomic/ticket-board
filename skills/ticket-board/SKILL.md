@@ -123,8 +123,8 @@ not a follow-up: it is a plan in chat, so Draft a board for it.
    and the board path.
 5. **Status.** A ticket gets its status from `board.py set N
    todo|doing|done`, when the user says they started or finished it. On a
-   published ticket it is a published ticket's Project item that changes (Done
-   normally comes from the pull request closing the issue). Done tickets stay on the board: a number is never reused.
+   published ticket the Status of its Project item changes (it needs push
+   rights; Done normally comes from the pull request closing the issue). Done tickets stay on the board: a number is never reused.
    `board.py ready <tickets.json>` lists the tickets that can be started: not
    done, every blocker done. "What is pending" is `board.py list` plus the open tickets of the
    follow-ups board, in a few lines.

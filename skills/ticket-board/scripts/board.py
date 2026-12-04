@@ -841,10 +841,14 @@ def set_remote_status(board, t, status):
         die(f"ticket {t['n']} is published as issue #{t['issue']} but the board has no GitHub Project yet: sync it first")
     gh = GH()
     repo, project, issues = read_remote(gh, board)
-    require_write(repo)
+    if not can_write(repo):
+        die(f"you have {repo.get('viewerPermission') or 'no'} access to {repo.get('nameWithOwner')}, not write: "
+            "refusing to set the status. Check github.repo in tickets.json; only a repo you can push to is changed")
     if not project:
         die(f"the Project of {repo.get('nameWithOwner')} cannot be read: check github.project in tickets.json")
-    item = item_in(issues.get(t["issue"]), project["id"])
+    if not issues.get(t["issue"]):
+        die(f"issue #{t['issue']} cannot be read on {repo.get('nameWithOwner')}: it may have been deleted")
+    item = item_in(issues[t["issue"]], project["id"])
     if not item:
         die(f"issue #{t['issue']} has no item on the Project: sync the board first")
     sf = field_map(project).get("Status")

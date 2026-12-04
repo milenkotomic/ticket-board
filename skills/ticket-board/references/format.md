@@ -57,6 +57,13 @@ the bookkeeping fields and rewrites them on every sync.
 | `github.project` | sync | Project id, number and URL after the first sync. |
 | `github.synced_at` | sync | Time of the last sync, UTC. |
 
+## Ready tickets
+
+`board.py ready <tickets.json>` prints the tickets that can be started: `state`
+is not `Done` and every ticket in `blocked_by` is `Done`. Each line is `#<n> <title>`,
+where the number is the GitHub issue number when the ticket has an `issue`,
+otherwise the ticket number. When nothing is ready it prints one line and exits 0.
+
 ## Who owns what on GitHub
 
 - Title, body, Phase and Area: tickets.json. Sync pushes them.

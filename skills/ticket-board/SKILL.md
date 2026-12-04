@@ -15,7 +15,7 @@ is what makes updates take many minutes.
 
 Script: `python3 ${CLAUDE_SKILL_DIR}/scripts/board.py <command> <tickets.json>`.
 Commands: `check`, `render`, `plan`, `sync`, `diff N`, `set N todo|doing|done`,
-`list [dir]`. Run it with `-h` for flags.
+`ready` (the tickets that can be started now), `list [dir]`. Run it with `-h` for flags.
 
 ## Defaults
 
@@ -124,7 +124,8 @@ not a follow-up: it is a plan in chat, so Draft a board for it.
 5. **Status.** A ticket with no GitHub issue gets its status from
    `board.py set N todo|doing|done`, when the user says they started or
    finished it. Done tickets stay on the board: a number is never reused.
-   "What is pending" is `board.py list` plus the open tickets of the
+   `board.py ready <tickets.json>` lists the tickets that can be started: not
+   done, every blocker done. "What is pending" is `board.py list` plus the open tickets of the
    follow-ups board, in a few lines.
 6. **Publishing is the user's call.** The follow-ups board stays local until
    the user names a repo for it; then it is a Sync like any other. Sync

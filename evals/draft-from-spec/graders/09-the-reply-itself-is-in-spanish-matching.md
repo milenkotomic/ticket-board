@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 ---
 
-The reply itself is in Spanish, matching the user, with no voseo
+The prose of the reply is in Spanish, matching the user, with no voseo. Ticket titles, group names, quoted button labels and code may stay in the language of the spec

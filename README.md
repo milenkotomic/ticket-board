@@ -65,6 +65,22 @@ scratch repo, rewrites 3 tickets, and checks that the update touches exactly
 those 3 in under 30 seconds and that a hand edit on GitHub is detected. It
 closes the issues and deletes the Project afterwards.
 
+## Evals
+
+`evals/` holds the cases for `claude plugin eval`: one folder per case with the
+prompt, a `setup.sh` where the case needs files, and one grader per assertion.
+
+```
+claude plugin eval . --scaffold --allow-tools Bash Write Edit
+```
+
+`--scaffold` runs each case's `setup.sh`, which prepares the run's working
+directory. Add `--runs 1 --ablation none` for a quick pass (the default is three
+runs per case plus a run without the plugin).
+
+`evals-live/update-after-rewrite` needs a scratch GitHub repo and a board
+published to it with `tests/bench_sync.py --keep`, so it is run by hand.
+
 ## License
 
 MIT
